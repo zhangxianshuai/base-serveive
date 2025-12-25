@@ -1,0 +1,78 @@
+server:
+  #端口号
+  port: 8066
+
+spring:
+  application:
+    name: base-service
+  # 数据源配置
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver # MySQL 8.0+ 驱动类
+    url: jdbc:mysql://10.1.121.38:3306/lilishop_openapi?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowMultiQueries=true
+    username: root # 你的数据库用户名
+    password: lilishop # 你的数据库密码
+    type: com.zaxxer.hikari.HikariDataSource # 默认数据源（HikariCP，高性能）
+    hikari:
+      maximum-pool-size: 10 # 最大连接数
+      minimum-idle: 5 # 最小空闲连接数
+      connection-timeout: 30000 # 连接超时时间（ms）
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml # Mapper XML 文件路径（若使用 XML 编写 SQL）
+  type-aliases-package: com.zhang.demo.entity # 实体类包路径（别名扫描）
+  configuration:
+    map-underscore-to-camel-case: true # 开启下划线与驼峰命名自动转换（如 user_name → userName）
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 开启 SQL 日志打印（开发环境推荐）
+    cache-enabled: false # 关闭二级缓存（默认关闭，按需开启）
+  global-config:
+    db-config:
+      id-type: AUTO # 主键自增策略（可选：ASSIGN_ID 雪花算法、INPUT 手动输入等）
+      logic-delete-field: isDeleted # 全局逻辑删除字段名
+      logic-delete-value: 1 # 逻辑删除值（默认1）
+      logic-not-delete-value: 0 # 逻辑未删除值（默认0）
+
+# Swagger 配置
+springdoc:
+  api-docs:
+    enabled: true # 开启 API 文档生成
+  swagger-ui:
+    enabled: true # 开启 Swagger UI 界面
+    path: /swagger-ui.html # Swagger UI 访问路径（默认 /swagger-ui/index.html）
+  packages-to-scan: com.zhang.base.controller # 扫描控制器包
+  models-to-scan: com.zhang.base.entity # 扫描模型类包
+  # RabbitMQ 配置
+  rabbitmq:
+    host: localhost # RabbitMQ 服务器地址（本地填 localhost，远程填服务器IP）
+    port: 5672 # AMQP 协议默认端口
+    username: admin # 默认用户名（仅本地访问有效，远程需自定义账号）
+    password: abc@123 # 默认密码
+    virtual-host: / # 默认虚拟主机
+    # 连接池配置（可选，优化连接性能）
+    connection-timeout: 30000 # 连接超时时间（ms）
+    cache:
+      channel:
+        size: 10 # 通道缓存大小
+      connection:
+        size: 5 # 连接缓存大小
+    # 消费者配置（可选）
+    listener:
+      simple:
+        concurrency: 1 # 最小消费者数量
+        max-concurrency: 5 # 最大消费者数量
+        acknowledge-mode: auto # 自动确认消息（默认，可选 manual 手动确认）
+
+  # Redis 配置
+  redis:
+    host: localhost # Redis 服务地址（本地默认 localhost，远程填服务器IP）
+    port: 6379 # Redis 默认端口
+    password: "" # Redis 密码（若未设置密码，留空即可）
+    database: 0 # 操作的 Redis 数据库索引（默认 0，可选 0-15）
+    timeout: 3000 # 连接超时时间（毫秒）
+    # 连接池配置（Lettuce 客户端，默认生效）
+    lettuce:
+      pool:
+        max-active: 8 # 连接池最大连接数
+        max-idle: 8 # 连接池最大空闲连接数
+        min-idle: 2 # 连接池最小空闲连接数
+        max-wait: -1 # 连接池最大等待时间（-1 表示无限制）
